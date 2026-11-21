@@ -1,0 +1,48 @@
+# Veor Crew: the nightly backup (stage 4). What it does: scripts/backup/backup.sh.
+# How to restore: docs/backup-restore.ru.md.
+#
+# Secrets (Settings → Secrets and variables → Actions), never anywhere else:
+#   BACKUP_DB_URL        postgresql://backup_reader.<project-ref>:<password>@<session pooler host>:5432/postgres
+#   STORAGE_S3_ENDPOINT, STORAGE_S3_REGION, STORAGE_S3_KEY_ID, STORAGE_S3_SECRET   (Supabase → Storage → S3)
+#   B2_S3_ENDPOINT, B2_KEY_ID, B2_APP_KEY, B2_BUCKET                                (Backblaze, write-only key)
+#   AGE_RECIPIENT        the PUBLIC age key (age1…); the private key stays with the owner, offline
+#   HEALTHCHECK_URL      https://hc-ping.com/…
+name: Nightly backup
+
+on:
+  schedule:
+    - cron: "17 1 * * *"   # every night ~03:17 Tallinn in winter (GitHub runs it in UTC, sometimes later)
+  workflow_dispatch: {}     # "Run workflow" by hand
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age > /dev/null
+
+      - name: Back up, check the restore, encrypt, upload
+        env:
+          PG_DOCKER: "1"
+          BACKUP_DB_URL: ${{ secrets.BACKUP_DB_URL }}
+          STORAGE_S3_ENDPOINT: ${{ secrets.STORAGE_S3_ENDPOINT }}
+          STORAGE_S3_REGION: ${{ secrets.STORAGE_S3_REGION }}
+          STORAGE_S3_KEY_ID: ${{ secrets.STORAGE_S3_KEY_ID }}
+          STORAGE_S3_SECRET: ${{ secrets.STORAGE_S3_SECRET }}
+          B2_S3_ENDPOINT: ${{ secrets.B2_S3_ENDPOINT }}
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
+          AGE_RECIPIENT: ${{ secrets.AGE_RECIPIENT }}
+          HEALTHCHECK_URL: ${{ secrets.HEALTHCHECK_URL }}
+        run: bash scripts/backup/backup.sh
