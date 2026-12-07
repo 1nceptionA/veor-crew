@@ -2,7 +2,9 @@
 
 A working system for agencies that hire workers from abroad. Candidates apply through a Telegram bot in their own language, a website form or plain e-mail; AI reads their CVs; managers work from one shared base, from the first message to the first day at work and on, through the worker's documents and their expiry dates.
 
-**Live demo:** [app.veorcrew.com](https://app.veorcrew.com) → "See the demo". No sign-up, you enter as the owner of a demo agency that is rebuilt every night.
+**Product page:** [veorcrew.com](https://veorcrew.com/?from=github): what it does, how the data is kept, questions and answers.
+
+**Live demo:** [app.veorcrew.com](https://app.veorcrew.com/?from=github) → "See the demo". No sign-up, you enter as the owner of a demo agency that is rebuilt every night.
 
 **Video, 2.5 minutes:** [the whole path from a vacancy post to a worker's documents](https://youtu.be/lukx6nluPR8).
 
